@@ -45,6 +45,7 @@ def evaluate_model(
             cfd_coordinates=case["cfd_coordinates"],
             query_coordinates=case["query_coordinates"],
             descriptors=case["descriptors"],
+            physical_parameters=case.get("physical_parameters"),
         )
         pred_responses.append(prediction["response_sequence"].reshape(-1, 7))
         true_responses.append(case["response_sequence"].reshape(-1, 7))

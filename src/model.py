@@ -16,7 +16,7 @@ class OceanCFDNeuralOperator(nn.Module):
         num_heads: int = 4,
         num_layers: int = 2,
         num_fourier_frequencies: int = 5,
-        descriptor_dim: int = 5,
+        descriptor_dim: int = 7,
         response_dim: int = 7,
         dropout: float = 0.05,
     ) -> None:
@@ -104,6 +104,11 @@ class OceanCFDNeuralOperator(nn.Module):
 
         time = torch.linspace(0.0, 1.0, steps, device=device, dtype=pressure_values.dtype).view(1, steps, 1)
         time_features = self.time_encoder(time).expand(bsz, steps, -1)
+        if descriptors.shape[-1] < self.descriptor_dim:
+            pad_width = self.descriptor_dim - descriptors.shape[-1]
+            descriptors = torch.cat([descriptors, descriptors.new_zeros(*descriptors.shape[:-1], pad_width)], dim=-1)
+        elif descriptors.shape[-1] > self.descriptor_dim:
+            descriptors = descriptors[..., : self.descriptor_dim]
         descriptor_features = self.descriptor_encoder(descriptors).view(bsz, 1, 1, self.hidden_dim)
 
         cfd_features = self.coordinate_encoder(cfd_coordinates)

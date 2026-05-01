@@ -31,7 +31,7 @@ class ModelConfig:
     num_layers: int = 2
     num_fourier_frequencies: int = 5
     response_dim: int = 7
-    descriptor_dim: int = 5
+    descriptor_dim: int = 7
 
 
 @dataclass(frozen=True)

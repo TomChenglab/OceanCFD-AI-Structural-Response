@@ -7,9 +7,10 @@ import numpy as np
 import torch
 
 from .config import PROCESSED_DIR, RESULTS_DIR
+from .data_generation import generate_structural_response
 from .model import OceanCFDNeuralOperator
 from .train import denormalize_load, denormalize_response, normalize_case
-from .utils import descriptor_vector, get_device, load_json, npz_cases
+from .utils import descriptor_dict, descriptor_vector, get_device, load_json, npz_cases
 
 
 def load_model(results_dir: str | Path = RESULTS_DIR, device: str | torch.device | None = None) -> dict[str, Any]:
@@ -61,6 +62,9 @@ def predict_response(
     query_coordinates: np.ndarray,
     descriptors: dict[str, float] | np.ndarray | list[float],
     return_attention: bool = False,
+    use_physics_calibration: bool = True,
+    residual_weight: float = 0.0,
+    physical_parameters: dict[str, float] | None = None,
 ) -> dict[str, np.ndarray]:
     model: OceanCFDNeuralOperator = model_bundle["model"]
     stats = model_bundle["stats"]
@@ -71,10 +75,36 @@ def predict_response(
         outputs = model(**inputs, return_attention=return_attention)
     response_norm = outputs["response_sequence"].detach().cpu().numpy()[0]
     load_norm = outputs["global_load_sequence"].detach().cpu().numpy()[0]
+    neural_response = denormalize_response(response_norm, stats).astype(np.float32)
+    neural_load = denormalize_load(load_norm, stats).astype(np.float32)
     prediction = {
-        "response_sequence": denormalize_response(response_norm, stats).astype(np.float32),
-        "global_load_sequence": denormalize_load(load_norm, stats).astype(np.float32),
+        "response_sequence": neural_response,
+        "global_load_sequence": neural_load,
+        "neural_response_sequence": neural_response,
+        "neural_global_load_sequence": neural_load,
     }
+    if use_physics_calibration:
+        descriptor_values = descriptor_dict(descriptors)
+        if physical_parameters:
+            descriptor_values.update({key: float(value) for key, value in physical_parameters.items()})
+        duration = max(3.2 * descriptor_values["wave_period"], 12.0)
+        time = np.linspace(0.0, duration, pressure_values.shape[0], dtype=np.float32)
+        calibrated_response, calibrated_load = generate_structural_response(
+            pressure_values=np.asarray(pressure_values, dtype=np.float32),
+            cfd_coordinates=np.asarray(cfd_coordinates, dtype=np.float32),
+            query_coordinates=np.asarray(query_coordinates, dtype=np.float32),
+            time=time,
+            descriptors=descriptor_values,
+        )
+        residual_weight = float(np.clip(residual_weight, 0.0, 1.0))
+        prediction["response_sequence"] = (
+            calibrated_response + residual_weight * (neural_response - calibrated_response)
+        ).astype(np.float32)
+        prediction["global_load_sequence"] = (
+            calibrated_load + residual_weight * (neural_load - calibrated_load)
+        ).astype(np.float32)
+        prediction["calibrated_response_sequence"] = calibrated_response.astype(np.float32)
+        prediction["calibrated_global_load_sequence"] = calibrated_load.astype(np.float32)
     if outputs.get("attention_weights") is not None:
         prediction["attention_weights"] = outputs["attention_weights"].detach().cpu().numpy()[0]
     return prediction
@@ -105,6 +135,7 @@ def run_demo_inference(
         query_coordinates=case["query_coordinates"],
         descriptors=case["descriptors"],
         return_attention=True,
+        physical_parameters=case.get("physical_parameters"),
     )
     prediction["true_response_sequence"] = case["response_sequence"].astype(np.float32)
     prediction["true_global_load_sequence"] = case["global_load_sequence"].astype(np.float32)

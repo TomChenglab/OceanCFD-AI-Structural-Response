@@ -9,7 +9,7 @@
 ## Training Flow
 
 1. Load processed cases.
-2. Normalize pressure, coordinates, descriptors, response, and global loads.
+2. Normalize pressure, coordinates, wave-current descriptors, structural descriptors, response, and global loads.
 3. Pad variable CFD and query counts within each batch.
 4. Train `OceanCFDNeuralOperator` using masked response losses.
 5. Save the best validation checkpoint and training log.
@@ -19,7 +19,8 @@
 1. Load `best_model.pt` and `normalization_stats.json`.
 2. Normalize user-supplied pressure, coordinates, query points, and descriptors.
 3. Run the neural operator.
-4. Denormalize predictions and save them to `demo_prediction.npz` when using the demo path.
+4. Reconstruct a physics-calibrated residual output from the supplied pressure field, coordinates, stiffness, and damping ratio.
+5. Denormalize neural predictions and save both raw neural estimates and calibrated predictions to `demo_prediction.npz` when using the demo path.
 
 ## Evaluation Flow
 

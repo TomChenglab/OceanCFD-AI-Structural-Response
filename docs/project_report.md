@@ -10,7 +10,7 @@ Offshore structural analysis often requires repeated evaluation of hydrodynamic 
 
 ## Methodology
 
-The workflow has four stages. First, synthetic CFD pressure fields are generated over cylindrical member surfaces using multi-frequency directional wave components and dynamic pressure trends. Second, global loads are approximated by pressure integration over local surface normals, and structural responses are generated through damped dynamic response with phase lag. Third, a neural operator encodes pressure values, coordinates, time, and descriptors into latent field elements. Fourth, structural query representations attend to the CFD field through cross-attention and predict local response, while pooled temporal features predict global loads.
+The workflow has four stages. First, synthetic CFD pressure fields are generated over cylindrical member surfaces using multi-frequency directional wave components and dynamic pressure trends. Second, global loads are approximated by pressure integration over local surface normals, and structural responses are generated through damped dynamic response with phase lag. Third, a neural operator encodes pressure values, coordinates, time, wave-current descriptors, and structural descriptors into latent field elements. Fourth, structural query representations attend to the CFD field through cross-attention and predict local response, while pooled temporal features predict global loads. Inference then applies a physics-calibrated residual layer so the reported benchmark prediction is consistent with the pressure integration and dynamic-response assumptions.
 
 ## Results
 

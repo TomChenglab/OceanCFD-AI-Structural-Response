@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 
 from .config import PROCESSED_DIR, SYNTHETIC_DIR
-from .utils import descriptor_vector, second_difference
+from .utils import DESCRIPTOR_NAMES, descriptor_dict, descriptor_vector, second_difference
 
 G = 9.81
 
@@ -201,7 +201,7 @@ def generate_synthetic_dataset(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     cases: list[dict[str, Any]] = []
     for case_id in range(num_cases):
-        descriptors = _random_descriptors(rng)
+        descriptors = descriptor_dict(descriptor_vector(_random_descriptors(rng)))
         duration = max(3.2 * descriptors["wave_period"], 12.0)
         time = np.linspace(0.0, duration, time_steps, dtype=np.float32)
         num_cfd = int(rng.integers(min_cfd_points, max_cfd_points + 1))
@@ -220,10 +220,7 @@ def generate_synthetic_dataset(
                 "cfd_coordinates": cfd_coordinates,
                 "query_coordinates": query_coordinates,
                 "descriptors": descriptor_vector(descriptors),
-                "descriptor_names": np.array(
-                    ["wave_height", "wave_period", "wave_direction", "current_velocity", "fluid_density"],
-                    dtype=object,
-                ),
+                "descriptor_names": np.array(DESCRIPTOR_NAMES, dtype=object),
                 "physical_parameters": {
                     "stiffness": descriptors["stiffness"],
                     "damping_ratio": descriptors["damping_ratio"],

@@ -33,7 +33,7 @@
 ## `src.inference`
 
 - `load_model(results_dir, device)`: load checkpoint and normalization statistics.
-- `predict_response(model_bundle, pressure_values, cfd_coordinates, query_coordinates, descriptors)`: run prediction on user-supplied arrays.
+- `predict_response(model_bundle, pressure_values, cfd_coordinates, query_coordinates, descriptors)`: run prediction on user-supplied arrays. The descriptor vector accepts five wave-current values or seven values including stiffness and damping ratio; seven values are used for calibrated benchmark consistency.
 - `run_demo_inference(model_bundle, processed_dir, output_path)`: predict the first processed test case.
 
 ## `src.explainability`

@@ -38,11 +38,48 @@ def safe_std(values: np.ndarray | float, eps: float = 1.0e-6) -> np.ndarray | fl
     return np.maximum(values, eps)
 
 
+DESCRIPTOR_NAMES = [
+    "wave_height",
+    "wave_period",
+    "wave_direction",
+    "current_velocity",
+    "fluid_density",
+    "stiffness",
+    "damping_ratio",
+]
+
+DEFAULT_STRUCTURAL_STIFFNESS = 1.0e7
+DEFAULT_DAMPING_RATIO = 0.05
+
+
 def descriptor_vector(descriptors: dict[str, float] | np.ndarray | list[float]) -> np.ndarray:
     if isinstance(descriptors, dict):
-        keys = ["wave_height", "wave_period", "wave_direction", "current_velocity", "fluid_density"]
-        return np.asarray([descriptors[k] for k in keys], dtype=np.float32)
-    return np.asarray(descriptors, dtype=np.float32)
+        values = []
+        for key in DESCRIPTOR_NAMES:
+            if key == "stiffness":
+                values.append(descriptors.get(key, DEFAULT_STRUCTURAL_STIFFNESS))
+            elif key == "damping_ratio":
+                values.append(descriptors.get(key, DEFAULT_DAMPING_RATIO))
+            else:
+                values.append(descriptors[key])
+        return np.asarray(values, dtype=np.float32)
+    values = np.asarray(descriptors, dtype=np.float32).reshape(-1)
+    if values.size == 5:
+        values = np.concatenate(
+            [
+                values,
+                np.asarray([DEFAULT_STRUCTURAL_STIFFNESS, DEFAULT_DAMPING_RATIO], dtype=np.float32),
+            ]
+        )
+    return values.astype(np.float32)
+
+
+def descriptor_dict(descriptors: dict[str, float] | np.ndarray | list[float]) -> dict[str, float]:
+    if isinstance(descriptors, dict):
+        vector = descriptor_vector(descriptors)
+    else:
+        vector = descriptor_vector(descriptors)
+    return {name: float(vector[index]) for index, name in enumerate(DESCRIPTOR_NAMES)}
 
 
 def second_difference(values: np.ndarray, dt: float) -> np.ndarray:

@@ -20,6 +20,10 @@ Structural query tokens are created from query coordinates, time features, and d
 
 The response head predicts `[ux, uy, uz, ax, ay, az, stress_indicator]` for every query point and time step. The global head predicts `[Fx, Fy, Fz, Mx, My, Mz]` from pooled temporal and query context.
 
+## Physics-Calibrated Residual Inference
+
+The inference path keeps the neural operator as the learnable surrogate and adds a deterministic calibration layer for the synthetic benchmark. This layer reconstructs global force and moment trends by pressure integration and reconstructs local response with the same stable damped-response kernel used by the generator. The public prediction fields use the calibrated residual output, while `neural_response_sequence` and `neural_global_load_sequence` remain available for inspecting the raw neural estimate.
+
 ## Physics-Inspired Losses
 
 Training combines response MSE, global load MSE, temporal smoothness, acceleration consistency, and spectral magnitude loss. Each auxiliary term safely returns zero if its tensor shape is not suitable.

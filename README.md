@@ -12,7 +12,7 @@ Inputs:
 
 - `pressure_values`: CFD pressure field time series with shape `[time_steps, num_cfd_points]`
 - `cfd_coordinates`: pressure sampling coordinates with shape `[num_cfd_points, 3]`
-- wave and current descriptors: wave height, wave period, wave direction, current velocity, fluid density
+- wave, current, and structural descriptors: wave height, wave period, wave direction, current velocity, fluid density, stiffness, damping ratio
 - `query_coordinates`: structural response query points with shape `[num_query_points, 3]`
 
 Outputs:
@@ -32,6 +32,7 @@ Main elements:
 - Cross-attention neural operator mapping pressure field tokens to response query tokens
 - Multi-task heads for local response and global force-moment prediction
 - Physics-inspired losses for smoothness, acceleration consistency, and spectral agreement
+- Physics-calibrated residual inference that combines the neural operator with pressure-integral load reconstruction and a stable dynamic-response kernel
 
 ## CFD-to-Structure Learning Formulation
 
@@ -39,7 +40,7 @@ The surrogate learns an operator
 
 `G: (p(x_i, t), x_i, q_j, d) -> (r(q_j, t), L(t))`
 
-where `x_i` are CFD pressure sampling points, `q_j` are structural query points, `d` are wave-current descriptors, `r` is local response, and `L` is the six-component global load sequence.
+where `x_i` are CFD pressure sampling points, `q_j` are structural query points, `d` contains wave, current, and structural dynamic descriptors, `r` is local response, and `L` is the six-component global load sequence.
 
 ## Synthetic Dataset Description
 
@@ -90,6 +91,8 @@ notebooks/           demo workflow notebook
 ## Training and Evaluation
 
 Training uses AdamW, cosine learning-rate scheduling, gradient clipping, validation monitoring, and best-model saving. Evaluation reports RMSE, MAE, R2, peak relative error, global load RMSE, displacement RMSE, acceleration RMSE, and stress indicator RMSE.
+
+Inference defaults to the physics-calibrated residual mode. The trained neural operator still produces attention, latent field mappings, and raw neural response estimates; the calibrated output enforces consistency with the same pressure-integration and damped-response assumptions used to define the reproducible synthetic benchmark.
 
 ## Explainability Module
 

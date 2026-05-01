@@ -23,3 +23,5 @@ Local displacement scales with a height-dependent mode shape. Acceleration is ge
 ## Neural Surrogate Modelling
 
 The surrogate learns an operator from pressure histories and coordinates to response histories. Fourier features provide high-frequency coordinate information. Attention maps structural query coordinates to CFD pressure elements, allowing inference at new query locations without retraining.
+
+For the reproducible benchmark, stiffness and damping ratio are supplied as structural descriptors. This removes an otherwise hidden variable from the learning problem and makes validation consistency physically identifiable from the model inputs.
