@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oceancfd-ai-structural-response"
+version = "0.1.0"
+description = "CFD-driven offshore structural response prediction with a spatiotemporal neural operator."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.23",
+  "torch>=2.0",
+  "matplotlib>=3.6",
+]
+
+[tool.setuptools]
+packages = ["src"]

@@ -1,0 +1,10 @@
+{
+  "RMSE": 0.11760582774877548,
+  "MAE": 0.07840488851070404,
+  "R2": 0.5234823499888723,
+  "peak_relative_error": 0.36942589116393376,
+  "global_load_RMSE": 6097237.0,
+  "displacement_RMSE": 0.09009256958961487,
+  "acceleration_RMSE": 0.1412525326013565,
+  "stress_indicator_RMSE": 0.11229901015758514
+}
